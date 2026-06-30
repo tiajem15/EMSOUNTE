@@ -1,0 +1,14 @@
+{
+  "name": "bois-palettes-pro",
+  "version": "1.0.0",
+  "description": "Site vitrine et back-office sur mesure pour entreprise de palettes en bois",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7"
+  }
+}

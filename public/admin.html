@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Gestion du Catalogue</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Barre de navigation admin -->
+        <div class="flex justify-between items-center bg-white p-6 rounded-lg shadow-sm mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Back-Office Administration</h1>
+                <p class="text-sm text-gray-500">Gestion autonome du catalogue de palettes en bois</p>
+            </div>
+            <a href="/" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-4 py-2 rounded transition text-sm">
+                ← Retour au site vitrine
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Formulaire d'ajout (Colonne 1) -->
+            <div class="md:col-span-1">
+                <div class="bg-white p-6 rounded-lg shadow-sm sticky top-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4 pb-2 border-b">Ajouter un produit</h2>
+                    <form id="add-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Nom du modèle</label>
+                            <input type="text" id="nom" placeholder="ex: Palette Europe standard" class="w-full p-2 border border-gray-300 rounded text-sm focus:outline-amber-600" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Dimensions</label>
+                            <input type="text" id="dim" placeholder="ex: 800 x 1200 mm" class="w-full p-2 border border-gray-300 rounded text-sm focus:outline-amber-600" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Spécifications / Description</label>
+                            <textarea id="desc" rows="3" placeholder="ex: Charge dynamique 1500kg, essence pin..." class="w-full p-2 border border-gray-300 rounded text-sm focus:outline-amber-600" required></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Prix / Mention tarifaire</label>
+                            <input type="text" id="prix" placeholder="ex: 14.50 € HT ou Sur devis" class="w-full p-2 border border-gray-300 rounded text-sm focus:outline-amber-600" required>
+                        </div>
+                        <button type="submit" class="w-full bg-amber-800 hover:bg-amber-900 text-white font-bold py-2 rounded text-sm shadow transition">
+                            Publier la palette
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Liste des produits existants (Colonne 2 & 3) -->
+            <div class="md:col-span-2">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4 pb-2 border-b">Modèles actuellement en ligne</h2>
+                    <div id="admin-list" class="space-y-3">
+                        <!-- Chargement dynamique -->
+                        <p class="text-gray-500 text-sm">Chargement des données...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Charger la liste des palettes dans l'administration
+        function loadAdminPalettes() {
+            fetch('/api/palettes')
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById('admin-list');
+                    list.innerHTML = '';
+                    
+                    if(!data.palettes || data.palettes.length === 0) {
+                        list.innerHTML = '<p class="text-gray-500 text-sm italic py-4">Aucun produit dans la base de données.</p>';
+                        return;
+                    }
+                    
+                    data.palettes.forEach(p => {
+                        list.innerHTML += `
+                            <div class="flex justify-between items-start bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                <div class="space-y-1">
+                                    <h3 class="font-bold text-gray-900">${p.nom} <span class="text-xs text-amber-800 font-mono bg-amber-100 px-1.5 py-0.5 rounded">${p.dimensions}</span></h3>
+                                    <p class="text-xs text-gray-600 line-clamp-2">${p.description}</p>
+                                    <p class="text-xs font-semibold text-gray-500">Tarif : ${p.prix_indicatif}</p>
+                                </div>
+                                <button onclick="deletePalette(${p.id})" class="text-xs bg-red-50 text-red-600 hover:bg-red-100 font-bold px-2 py-1 rounded border border-red-200 transition ml-4 shrink-0">
+                                    Supprimer
+                                </button>
+                            </div>
+                        `;
+                    });
+                })
+                .catch(err => {
+                    document.getElementById('admin-list').innerHTML = '<p class="text-red-500 text-sm">Erreur serveur.</p>';
+                });
+        }
+
+        // Intercepter la soumission du formulaire d'ajout
+        document.getElementById('add-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const payload = {
+                nom: document.getElementById('nom').value,
+                dimensions: document.getElementById('dim').value,
+                description: document.getElementById('desc').value,
+                prix_indicatif: document.getElementById('prix').value
+            };
+
+            fetch('/api/palettes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(() => {
+                this.reset();
+                loadAdminPalettes();
+            })
+            .catch(err => alert("Erreur lors de l'ajout"));
+        });
+
+        // Supprimer un produit par son ID
+        function deletePalette(id) {
+            if(confirm('Êtes-vous sûr de vouloir retirer ce modèle de palette du site internet ?')) {
+                fetch(`/api/palettes/${id}`, { method: 'DELETE' })
+                    .then(() => loadAdminPalettes())
+                    .catch(err => alert("Erreur lors de la suppression"));
+            }
+        }
+
+        // Lancement au chargement de la page
+        loadAdminPalettes();
+    </script>
+</body>
+</html>

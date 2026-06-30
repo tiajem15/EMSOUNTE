@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bois&Palettes - Fabricant de Palettes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+
+    <!-- En-tête -->
+    <header class="bg-amber-800 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-6 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl font-black tracking-wider text-amber-200">📦 BOIS&PALETTES</span>
+            </div>
+            <nav class="space-x-6 font-medium">
+                <a href="#accueil" class="hover:text-amber-200 transition">Accueil</a>
+                <a href="#produits" class="hover:text-amber-200 transition">Nos Palettes</a>
+                <a href="#engagements" class="hover:text-amber-200 transition">Engagements</a>
+                <a href="/admin.html" class="bg-amber-950 text-amber-200 px-4 py-2 rounded-md hover:bg-amber-900 transition text-sm">Espace Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Bannière principale -->
+    <section id="accueil" class="bg-gradient-to-r from-amber-900 to-amber-700 text-white py-24 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-6 leading-tight">Fabrication Industrielle de Palettes en Bois</h1>
+            <p class="text-xl text-amber-100 max-w-2xl mx-auto mb-8">Solutions de manutention robustes, durables et adaptées à toutes vos exigences logistiques.</p>
+            <div class="flex justify-center space-x-4">
+                <a href="#produits" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-6 rounded shadow transition">Voir le catalogue</a>
+                <a href="mailto:contact@boispalettes.com" class="bg-transparent border-2 border-white hover:bg-white hover:text-amber-900 text-white font-bold py-3 px-6 rounded transition">Demander un devis</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catalogue de produits -->
+    <section id="produits" class="max-w-6xl mx-auto px-4 py-16 flex-grow">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900">Notre Catalogue de Produits</h2>
+            <p class="text-gray-600 mt-2">Découvrez nos modèles standards et nos conceptions sur-mesure</p>
+        </div>
+        
+        <div id="palette-container" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Chargement dynamique via JS -->
+            <div class="col-span-3 text-center py-8 text-gray-500">Chargement des produits en cours...</div>
+        </div>
+    </section>
+
+    <!-- Section Engagements -->
+    <section id="engagements" class="bg-gray-100 py-16 border-t border-gray-200">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-2xl font-bold text-center text-gray-900 mb-8">Pourquoi choisir Bois&Palettes ?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="text-amber-700 text-3xl mb-3">🌲</div>
+                    <h3 class="font-bold text-lg mb-2">Bois Certifié & Éco-géré</h3>
+                    <p class="text-gray-600 text-sm">Nous utilisons exclusivement du bois issu de forêts gérées durablement.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="text-amber-700 text-3xl mb-3">🛠️</div>
+                    <h3 class="font-bold text-lg mb-2">Qualité Industrielle</h3>
+                    <p class="text-gray-600 text-sm">Haute résistance aux charges lourdes et respect strict des normes de manutention.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="text-amber-700 text-3xl mb-3">📐</div>
+                    <h3 class="font-bold text-lg mb-2">Format Sur-Mesure</h3>
+                    <p class="text-gray-600 text-sm">Bureau d'études intégré pour concevoir des dimensions adaptées à vos besoins.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pied de page -->
+    <footer class="bg-gray-900 text-gray-400 py-8 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto px-4 text-center text-sm">
+            <p>&copy; 2026 Bois&Palettes Pro. Tous droits réservés. Fabrication 100% sur mesure.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Charger les palettes depuis l'API Back-end
+        fetch('/api/palettes')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('palette-container');
+                container.innerHTML = "";
+                
+                if (!data.palettes || data.palettes.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-span-3 text-center py-12 bg-white rounded-lg border border-dashed border-gray-300 p-6">
+                            <p class="text-gray-500 font-medium">Aucun modèle de palette n'est encore publié dans le catalogue.</p>
+                            <p class="text-sm text-gray-400 mt-1">Rendez-vous dans l'Espace Admin pour ajouter vos premiers produits.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                data.palettes.forEach(palette => {
+                    container.innerHTML += `
+                        <div class="bg-white rounded-lg shadow-md border-t-4 border-amber-700 overflow-hidden flex flex-col justify-between p-6 hover:shadow-lg transition">
+                            <div>
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-xl font-bold text-gray-900">${palette.nom}</h3>
+                                    <span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-0.5 rounded-full font-semibold">${palette.dimensions}</span>
+                                </div>
+                                <p class="text-gray-600 text-sm mb-4 mt-2 line-clamp-3">${palette.description}</p>
+                            </div>
+                            <div class="pt-4 border-t border-gray-100 flex justify-between items-center mt-4">
+                                <span class="text-xs uppercase tracking-wider text-gray-400 font-bold">Tarification :</span>
+                                <span class="font-extrabold text-amber-800 text-lg">${palette.prix_indicatif}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('palette-container').innerHTML = "<p class='col-span-3 text-center text-red-500'>Erreur de connexion avec le serveur.</p>";
+            });
+    </script>
+</body>
+</html>
